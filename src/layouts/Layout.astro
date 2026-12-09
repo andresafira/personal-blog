@@ -1,23 +1,77 @@
+---
+import { author, sections, url } from "../lib/site";
+import "../styles/site.css";
+const { title, active = "" } = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {author}</title>
+    <link rel="icon" href={url("mark.svg")} />
+    <script is:inline>
+      let theme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      try {
+        theme = localStorage.getItem("notebook.theme") || theme;
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={url()}>
+        <img src={url("mark.svg")} width="32" height="32" alt="" />
+        {author.split(" ")[0]}
+      </a>
+      <nav>
+        {[{ slug: "", title: "Home" }, ...sections].map(({ slug, title }) => (
+          <a
+            href={url(slug ? slug + "/" : "")}
+            aria-current={active === slug ? "page" : undefined}
+          >
+            {title}
+          </a>
+        ))}
+      </nav>
+      <button
+        id="theme"
+        aria-label="Toggle light and dark mode"
+        title="Toggle theme"
+      >
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path class="moon" d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z" />
+          <g class="sun">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+          </g>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      © {new Date().getFullYear()} {author}
+    </footer>
+    <script>
+      document.querySelector("#theme")!.addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("notebook.theme", root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

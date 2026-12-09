@@ -1,11 +1,48 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Layout from "../layouts/Layout.astro";
+import Ridge from "../components/Ridge.astro";
+import { author, sections, url } from "../lib/site";
+const icons = [
+  "M2 20 11 4l9 16H2Zm5-9 4 2 3-3m1 1 3-4 5 13h-3",
+  "M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18",
+  "M5 3h15v18H5zM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5",
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Home">
+  <section class="intro">
+    <div>
+      <small>Personal notebook</small>
+      <h1>
+        Hi, I’m {author.split(" ")[0]}<span>.</span>
+      </h1>
+      <p>
+        I write about programming, mathematics and science. When I’m away from
+        the keyboard, you’ll often find me climbing.
+      </p>
+    </div>
+    <Ridge />
+  </section>
+  <small class="label">Index</small>
+  {sections.map(({ slug, title, summary }, i) => (
+    <a class="row" href={url(slug + "/")}>
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      >
+        <path d={icons[i]} />
+      </svg>
+      <div>
+        <strong>{title}</strong>
+        <div class="muted">{summary}</div>
+      </div>
+      <b>→</b>
+    </a>
+  ))}
 </Layout>

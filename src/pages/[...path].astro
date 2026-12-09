@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import { sections, url } from "../lib/site";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const slug of ["notes", "projects"] as const) {
+    const section = sections.find((s) => s.slug === slug)!;
+    const entries = (await getCollection(slug)).sort((a, b) =>
+      b.data.date.localeCompare(a.data.date),
+    );
+    paths.push({ params: { path: slug }, props: { section, entries } });
+    for (const entry of entries) {
+      paths.push({
+        params: { path: slug + "/" + entry.id },
+        props: { section, entry },
+      });
+    }
+  }
+  return paths;
+}
+const { section, entries, entry } = Astro.props;
+const Content = entry && (await render(entry)).Content;
+---
+
+<Layout active={section.slug} title={entry?.data.title ?? section.title}>
+  {Content && entry ? (
+    <article>
+      <a href={url(section.slug + "/")}>← {section.title}</a>
+      <h1>{entry.data.title}</h1>
+      <small>{entry.data.date}</small>
+      <Content />
+    </article>
+  ) : (
+    <>
+      <h1>{section.title}</h1>
+      <p>{section.summary}</p>
+      {entries?.map((post) => (
+        <a class="row" href={url(section.slug + "/" + post.id + "/")}>
+          <div>
+            <small>{post.data.date}</small>
+            <strong>{post.data.title}</strong>
+            <div class="muted">{post.data.description}</div>
+          </div>
+          <b>→</b>
+        </a>
+      ))}
+    </>
+  )}
+</Layout>

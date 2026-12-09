@@ -1,0 +1,137 @@
+---
+import Layout from "../layouts/Layout.astro";
+import data from "../content/climbs.json";
+import { log, grades } from "../lib/climbs";
+import { url } from "../lib/site";
+const entries = log.parse(data);
+if (new Set(entries.map((c) => c.id)).size !== entries.length)
+  throw Error("Duplicate climb ID");
+---
+
+<Layout title="Climbing" active="climbing">
+  <div class="bar">
+    <h1>Climbing</h1>
+    <button id="add" class="primary">
+      + Add climb
+    </button>
+  </div>
+  <section class="stats">
+    {["Meters climbed", "Boulders", "Lead climbs"].map((label) => (
+      <div>
+        <strong>0</strong>
+        {label}
+      </div>
+    ))}
+  </section>
+  <div class="bar">
+    <div class="log-tools">
+      <small>Ascent log</small>
+      <button id="progress-open" aria-haspopup="dialog">
+        View progression ↗
+      </button>
+    </div>
+    <select id="sort" aria-label="Sort climbs">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="hard">Hardest first</option>
+      <option value="easy">Easiest first</option>
+    </select>
+  </div>
+  <div
+    id="entries"
+    data-entries={JSON.stringify(entries)}
+    data-images={url("climbs/")}
+  ></div>
+  <p class="muted">
+    New entries and edits stay in this browser. Export the full log to back it up or
+    publish it through the repository.
+  </p>
+  <button id="export">Export JSON ↓</button>
+  <dialog id="progress" aria-labelledby="progress-title">
+    <div class="bar">
+      <h2 id="progress-title">Monthly progression</h2>
+      <form method="dialog">
+        <button aria-label="Close progression">×</button>
+      </form>
+    </div>
+    <div id="charts" tabindex="0" aria-label="Monthly charts"></div>
+  </dialog>
+  <dialog id="add-dialog" aria-labelledby="editor-title">
+    <form>
+      <div class="bar">
+        <strong id="editor-title">Add a climb</strong>
+        <button type="button" id="close" aria-label="Close">
+          ×
+        </button>
+      </div>
+      <div class="fields">
+        <label>
+          Font grade *
+          <input required name="grade" placeholder="6A+" list="grades" />
+        </label>
+        <datalist id="grades">
+          {grades.map((g) => (
+            <option value={g} />
+          ))}
+        </datalist>
+        <label>
+          Type *
+          <select name="type">
+            <option>Lead</option>
+            <option>Boulder</option>
+          </select>
+        </label>
+        <label>
+          Date *<input required type="date" name="date" />
+        </label>
+        <label>
+          Place *<input required name="place" placeholder="Fontainebleau" />
+        </label>
+        <label>
+          Ascent style
+          <select name="ascent">
+            <option value="">Unspecified</option>
+            <option>Flash</option>
+            <option>Onsight</option>
+            <option>Worked</option>
+            <option>Stopping</option>
+          </select>
+        </label>
+        <label>
+          Length (m)
+          <input type="number" min="0.01" step="any" name="meters" />
+        </label>
+      </div>
+      <label>
+        Climb name
+        <input name="name" placeholder="Optional" />
+      </label>
+      <label>
+        Climb styles
+        <input name="styles" placeholder="Slab, outdoors, technical" />
+      </label>
+      <label id="photo-zone">
+        Drop a photo here or choose a file
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+        />
+      </label>
+      <span id="photo-status" role="status"></span>
+      <img id="photo-preview" alt="Selected climb photo" hidden />
+      <button id="clear-photo" type="button" hidden>
+        Remove photo
+      </button>
+      <label>
+        Comment<textarea name="comment" rows="3"></textarea>
+      </label>
+      <div role="alert"></div>
+      <button type="submit" class="primary">
+        Save in this browser
+      </button>
+    </form>
+  </dialog>
+</Layout>
+<script>
+  import "../lib/log-ui";
+</script>

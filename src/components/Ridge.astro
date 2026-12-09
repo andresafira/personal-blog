@@ -1,0 +1,111 @@
+---
+/* Deterministic pen strokes keep the silhouette stable between builds. */
+let seed = 42;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function ridge(points: number[][]) {
+  const strokes = [];
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1],
+      [end, h] = points[i];
+    for (let j = x; j < end; j += 2) {
+      const top = y + ((h - y) * (j - x)) / (end - x) + random() * 4;
+      const depth = (211 - top) * (0.05 + random() * (h > y ? 0.87 : 0.24));
+      strokes.push({ j, top, depth });
+    }
+  }
+  return strokes;
+}
+const layers = [
+  [
+    [4, 182],
+    [51, 136],
+    [65, 143],
+    [105, 89],
+    [119, 101],
+    [150, 74],
+    [183, 106],
+    [212, 95],
+    [279, 159],
+    [339, 179],
+  ],
+  [
+    [6, 198],
+    [84, 159],
+    [118, 124],
+    [135, 130],
+    [158, 99],
+    [172, 94],
+    [208, 38],
+    [219, 55],
+    [227, 58],
+    [246, 92],
+    [258, 97],
+    [287, 146],
+    [352, 194],
+  ],
+  [
+    [12, 209],
+    [95, 189],
+    [148, 159],
+    [177, 170],
+    [222, 135],
+    [243, 150],
+    [258, 144],
+    [309, 184],
+    [364, 207],
+  ],
+].map(ridge);
+---
+
+<svg viewBox="0 0 370 230" fill="none" aria-hidden="true" class="ridge">
+  <circle cx="118" cy="80" r="43" fill="#cf744c" />
+  <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    {layers.map((layer) => (
+      <>
+        <path
+          fill="var(--paper)"
+          stroke-width="1.5"
+          d={
+            "M" +
+            layer.map((p) => p.j + "," + p.top).join(" L") +
+            " V217 H" +
+            layer[0].j
+          }
+          stroke="none"
+        />
+        <path
+          stroke-width=".85"
+          d={layer
+            .map(
+              ({ j, top, depth: d }) =>
+                "M" +
+                j +
+                "," +
+                top +
+                " l" +
+                -d * 0.27 +
+                "," +
+                d * 0.42 +
+                " 2,1 " +
+                -d * 0.48 +
+                "," +
+                d * 0.55,
+            )
+            .join(" ")}
+        />
+      </>
+    ))}
+    {Array.from({ length: 95 }, (_, i) => {
+      const x = 24 + random() * 306,
+        y = 209 + random() * 7,
+        h = (4 + random() * 25) * (1 + Math.abs(x - 180) / 170);
+      return (
+        <path
+          fill="currentColor"
+          d={`M${x} ${y}v-${h} l${h * 0.14} ${h * 0.64}h-${h * 0.06}l${h * 0.13} ${h * 0.27}h-${h * 0.42}l${h * 0.13} -${h * 0.27}h-${h * 0.06}L${x} ${y - h}`}
+        />
+      );
+    })}
+    <path d="M4 216h348m-315 4h94m77 1h97M251 46q5 -2 9 3q3 -6 9 -6m5 -12q4 -1 7 2q2 -4 6 -4" />
+  </g>
+</svg>
